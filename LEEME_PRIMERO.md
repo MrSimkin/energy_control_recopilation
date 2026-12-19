@@ -2,7 +2,7 @@
 
 **Checkpoint 2026-12-19, America/Santiago.** Rama canónica `main`.
 
-> **Último hito:** [Actualización causal de donantes completada](research/statistical_uncertainty/HYBRID_CAUSAL_UPDATE_2026-12-19.md). Mejora a 28 días, pero no calibración mensual; O1 conserva ventaja bajo independencia. Cerrar tuning histórico repetitivo. Próximo: nuevas fechas y protocolos de confirmación; aplicación principal en pausa.
+> **Último hito:** [Falsación meteorológica de vacíos](research/statistical_uncertainty/WEATHER_GAP_FALSIFICATION_2026-12-19.md). Ningún candidato supera gate incremental; preparación prospectiva propuesta, no congelada. Aplicación principal en pausa.
 
 Leer en este orden:
 1. [Estado consolidado y orden de reanudación](research/statistical_uncertainty/RESEARCH_RESUME_2026-12-19.md).
@@ -17,3 +17,5 @@ Leer en este orden:
 10. [Continuidad histórica de la aplicación](solar_of_things_windows_app/CONTINUITY_STATUS.md) y [recibo Build 875](solar_of_things_windows_app/HYBRID_R345_2026-11-25.md).
 
 El propietario autorizó consolidar primero y luego desarrollar únicamente R2. La aplicación principal permanece en pausa. No repetir scoring R3 ni consumir las reservas R4/R5. Ubicación precisa obligatoria en el análisis meteorológico: configuración local y paquete privado, nunca dirección personal ni coordenadas exactas en este repo público. No publicar DB, telemetría, credenciales ni predicciones individuales.
+
+[Última investigación y propuesta prospectiva](research/statistical_uncertainty/WEATHER_GAP_FALSIFICATION_2026-12-19.md).
