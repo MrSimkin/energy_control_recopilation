@@ -5,6 +5,8 @@ Status: PHASE 1 COMPLETE — PHASE 3 BACKFILL IN PROGRESS / PHASE 4–6 ANALYSIS
 
 This file is the canonical continuity note.
 
+> **Checkpoint de investigación 2026-12-19:** [LEEME PRIMERO](../LEEME_PRIMERO.md) y [estado consolidado](../research/statistical_uncertainty/RESEARCH_RESUME_2026-12-19.md). R2 autorizado como herramienta independiente después de consolidación; aplicación principal sigue en pausa. Coordenadas precisas obligatorias en análisis, custodia local/privada.
+
 > **Decisión vigente 2026-12-19 — próxima build, desarrollo en pausa:** [H1/H2/H3 y requisitos de próxima build](HYBRID_H1_H2_H3_NEXT_BUILD_2026-12-19.md). H1 (O1 + R3 selectivo) en reporte habitual; H3 (antes H2 extendido) en botón de exportación alternativo; H2 conserva la variante conservadora. No iniciar desarrollo ni build hasta nueva instrucción. Build 875 sigue siendo la última compilación registrada; la aprobación estadística general permanece pendiente.
 
 

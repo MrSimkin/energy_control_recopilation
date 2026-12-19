@@ -41,3 +41,7 @@ Esta decisión prevalece sobre las propuestas anteriores de integración híbrid
 **STOP: no comenzar implementación hasta nueva instrucción del propietario.** La siguiente conversación se dedicará a una nueva teoría del propietario, todavía no formulada. No anticipar su contenido ni fijar un nuevo alcance sin recibirlo.
 
 Referencias públicas de código y protocolo: `src/SolarOfThings.Core/Utility/UtilityBillGapStatisticalCompletionService.cs`, `src/SolarOfThings.Core/Utility/ExperimentalGridImportCandidates.cs`, `research/statistical_uncertainty/PHASE2R_R3_FUTURE_VALIDATION_PROTOCOL_2026-09-30.md`, `research/statistical_uncertainty/phase2r_r3_future_validation.py`, `research/statistical_uncertainty/frozen_candidates/R4/PROTOCOL.md`, `research/statistical_uncertainty/frozen_candidates/R5/PROTOCOL.md`, [Build 875](HYBRID_R345_2026-11-25.md).
+
+## Continuidad posterior 2026-12-19
+
+La teoría ya fue formulada: [investigación meteorológica](../research/statistical_uncertainty/WEATHER_ENERGY_FALSIFICATION_PLAN_2026-12-19.md) y [R2](../research/statistical_uncertainty/research_exporter/RESEARCH_EXPORTER_R2_SPEC_2026-12-19.md). El propietario autorizó desarrollar exclusivamente Exporter R2 después de consolidar; el STOP de implementación H1/H3 de la aplicación principal permanece. No alterar el alcance de próxima build por esta autorización.

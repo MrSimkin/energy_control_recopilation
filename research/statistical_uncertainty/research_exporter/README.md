@@ -24,3 +24,7 @@ UX follows the canonical long-operation pattern:
 - `Paso n/4`;
 - completion ping;
 - exact output path.
+
+## Evolución prevista
+
+[R2 básico aprobado, especificación y criterios](RESEARCH_EXPORTER_R2_SPEC_2026-12-19.md). R1 permanece como contrato de compatibilidad. Ver [checkpoint](../RESEARCH_RESUME_2026-12-19.md).
