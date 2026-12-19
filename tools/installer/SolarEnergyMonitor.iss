@@ -5,10 +5,14 @@
   #define BuildFolderNumber BuildNumber
 #endif
 
+#ifndef ProductVersion
+  #error "Pass the canonical SolarProductVersion from MSBuild."
+#endif
+
 [Setup]
 AppId=SolarEnergyMonitor-Build-{#BuildNumber}
 AppName=Solar Energy Monitor (QA Build {#BuildNumber})
-AppVersion=0.10.0
+AppVersion={#ProductVersion}
 AppPublisher=Solar Energy Monitor
 DefaultDirName=E:\Solar_Energy_Monitor\Applications\SolarEnergyMonitor-Build-{#BuildFolderNumber}-win-x64
 DefaultGroupName=Solar Energy Monitor

@@ -30,6 +30,7 @@ namespace SolarOfThings.App;
 public partial class App : Application
 {
     private IHost? _host;
+    private DataDirectoryLease? _dataLease;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -44,20 +45,25 @@ public partial class App : Application
         RenderStartupStatus(startupStatus, "Abriendo Solar Energy Monitor...");
         await Dispatcher.Yield(DispatcherPriority.Background);
 
-        if (e.Args.Any(arg =>
-                string.Equals(arg, "--apply-import", StringComparison.OrdinalIgnoreCase)))
+        AppPaths appPaths;
+        int? priorSchemaVersion;
+        try
         {
-            RenderStartupStatus(startupStatus, "Preparando datos importados...");
-            await Task.Delay(900);
+            appPaths = new AppPaths();
+            _dataLease = DataDirectoryLease.Acquire(appPaths);
+            DataImportService.RequireNoPendingImport(appPaths);
+            priorSchemaVersion = File.Exists(appPaths.DatabasePath)
+                ? await Task.Run(() => new SqliteDatabase(appPaths).ReadExistingSchemaVersion())
+                : null;
         }
-
-        var appPaths = new AppPaths();
-        var importWatch = Stopwatch.StartNew();
-        var importResult = await Task.Run(() =>
-            DataImportService.ApplyPendingImport(
-                appPaths,
-                message => RenderStartupStatus(startupStatus, message)));
-        performance.Record("Startup.ImportCheck", importWatch.Elapsed);
+        catch (Exception ex)
+        {
+            MessageBox.Show("No se abrirán los datos / Data will not be opened.\n" +
+                "Cierra otras instalaciones y verifica la ruta y el esquema. / Close other installations and check the path and schema.\n\n" +
+                ex.Message, "Solar Energy Monitor", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
+        }
 
         RenderStartupStatus(startupStatus, "Inicializando base de datos...");
         await Dispatcher.Yield(DispatcherPriority.Background);
@@ -144,12 +150,9 @@ public partial class App : Application
         // Never migrate existing user data without a completed, fully
         // verified backup. The user may postpone the update and keep the
         // previous installation; no schema write happens in that case.
-        if (File.Exists(database.DatabasePath))
+        if (priorSchemaVersion.HasValue)
         {
-            int priorSchemaVersion = 0;
-            try { priorSchemaVersion = database.GetSchemaVersion(); }
-            catch { /* Inability to read the schema must fail closed below. */ }
-            if (priorSchemaVersion < SqliteDatabase.CurrentSchemaVersion)
+            if (priorSchemaVersion.Value < SqliteDatabase.CurrentSchemaVersion)
             {
                 var confirmed = MessageBox.Show(
                     "Esta versión necesita actualizar la estructura de la base de datos. " +
@@ -186,21 +189,18 @@ public partial class App : Application
 
         RenderStartupStatus(startupStatus, "Inicializando base de datos...");
         var databaseWatch = Stopwatch.StartNew();
-        await Task.Run(database.Initialize);
-        performance.Record("Startup.SQLiteInitialize", databaseWatch.Elapsed);
-
-        if (importResult.Applied)
+        try
         {
-            var importedSession =
-                _host.Services.GetRequiredService<SolarOfThingsSessionManager>();
-            if (importedSession.HasSession ||
-                importedSession.HasRememberedCredentials)
-            {
-                _host.Services
-                    .GetRequiredService<AppSettingsRepository>()
-                    .Set("session.auto-connect-on-startup", bool.TrueString);
-            }
+            await Task.Run(database.Initialize);
         }
+        catch (Exception ex)
+        {
+            MessageBox.Show("No se pudo inicializar la base. No se realizará recuperación automática. / Database initialization failed. No automatic recovery will run.\n\n" +
+                ex.Message, "Solar Energy Monitor", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
+        }
+        performance.Record("Startup.SQLiteInitialize", databaseWatch.Elapsed);
 
         RenderStartupStatus(startupStatus, "Preparando interfaz...");
         await Dispatcher.Yield(DispatcherPriority.Background);
@@ -320,7 +320,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _host?.Dispose();
+        try { _host?.Dispose(); }
+        finally { _dataLease?.Dispose(); }
         base.OnExit(e);
     }
 }

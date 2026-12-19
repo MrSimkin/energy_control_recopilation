@@ -4,13 +4,14 @@ namespace SolarOfThings.App;
 
 internal static class ProductInfo
 {
-    public const string ProductVersion = "0.10.0";
+    private static Assembly EntryAssembly => Assembly.GetEntryAssembly() ?? typeof(ProductInfo).Assembly;
+
+    public static string ProductVersion => InformationalVersion.Split('+')[0];
 
     public static string InformationalVersion =>
-        Assembly.GetEntryAssembly()?
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+        EntryAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
             .InformationalVersion
-        ?? ProductVersion + "+build.local.dev";
+        ?? (EntryAssembly.GetName().Version?.ToString(3) ?? "unknown") + "+build.local.dev";
 
     public static string BuildNumber
     {
@@ -51,49 +52,25 @@ internal static class ProductInfo
     public static string Display =>
         $"v{ProductVersion} · Build {BuildNumber} · {SourceRevision}";
 
-    public static string ReleaseNotes(bool spanish)
-    {
-        if (spanish)
-        {
-            return $"""
-                {Display}
-
-                Novedades de esta build
-                • La versión y el número de build quedan visibles permanentemente en la barra inferior y en Acerca de.
-                • La ventana principal abre con mayor ancho para reducir recortes horizontales.
-                • Las exportaciones muestran actividad visible mientras se están generando.
-                • Nueva sección Acerca de con notas de versión.
-                • Nueva sección Ayuda con manual integrado y exportación a PDF por sección o completa.
-                • Nuevo indicador visual de apertura mientras se inicializa la aplicación.
-                • Nueva importación asistida de datos desde otra instalación, con avance, respaldo automático y reinicio.
-                • Si la instalación importada contiene una sesión recordada que Windows puede descifrar, se habilita la reconexión automática.
-
-                QA pendiente registrado
-                • La conciliación Enel debe separarse en análisis personal y auditoría/contraste de boleta.
-                • La exportación de auditoría debe partir desde una boleta específica y sus lecturas oficiales vinculadas.
-                • Tarifas oficiales: captura histórica, no limitada al año actual, normalización y aplicabilidad.
-                • La diferencia de energía debe incluir incertidumbre, intervalo de confianza y contraste estadístico antes de calificarse como discrepancia material.
-                """;
-        }
-
-        return $"""
+    public static string ReleaseNotes(bool spanish) => spanish
+        ? $"""
             {Display}
 
-            What's new in this build
-            • Version and build are permanently visible in the footer and About page.
-            • The main window opens wider by default to reduce horizontal clipping.
-            • Exports show visible activity while files are being generated.
-            • New About section with release notes.
-            • New Help section with an integrated manual and PDF export by section or for the full manual.
-            • New startup indicator while the application initializes.
-            • New guided data import from another installation, with progress, automatic backup and restart.
-            • If the imported installation contains a remembered session that Windows can decrypt, automatic reconnection is enabled.
+            Preparación de producto v1.0 (desarrollo).
+            • Versionado unificado y separación de instalaciones QA, portable y permanente.
+            • Protección de acceso a los datos y comprobación previa del esquema.
+            • La importación antigua por reemplazo de carpeta está suspendida hasta verificar recuperación segura.
+            • Instalador permanente, actualizador y validación final pendientes.
+            No es una versión estable ni una aceptación estadística.
+            """
+        : $"""
+            {Display}
 
-            Recorded pending QA
-            • Enel reconciliation must distinguish personal analysis from bill audit/utility dispute evidence.
-            • Audit export must start from a specific bill and its linked official readings.
-            • Official tariffs require historical capture, not just the current year, plus normalization and applicability.
-            • Energy differences require uncertainty, confidence intervals and statistical comparison before being described as material discrepancies.
+            v1.0 product preparation (development).
+            • Unified versioning and separate QA, portable and installed modes.
+            • Data access protection and schema preflight.
+            • Legacy folder-replacement import is suspended pending verified safe recovery.
+            • Permanent installer, updater and final acceptance pending.
+            Not a stable release or statistical acceptance.
             """;
-    }
 }

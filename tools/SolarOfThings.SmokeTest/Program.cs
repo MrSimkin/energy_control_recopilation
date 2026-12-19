@@ -33,6 +33,7 @@ try
         return;
     }
 
+    ReleaseFoundationSmoke.Run(root);
     ExperimentalGridCandidateSmoke.Run();
 
     // Async SQL results must not paint after an edited statement, profile
