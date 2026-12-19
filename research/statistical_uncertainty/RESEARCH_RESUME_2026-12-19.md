@@ -36,3 +36,7 @@ Fuente `7f4da3228c757465de24a9b622072430b811de26`, [CI run 50519094647](https://
 ## Primera prueba meteorológica recibida y completada (2026-12-19)
 
 [Resultados y continuidad](WEATHER_FIRST_FALSIFICATION_2026-12-19.md): R2.0.1 real recibido, integridad y cobertura suficientes; corpus energético idéntico al anterior, no avance R4/R5. PV supera filtro (MAE día1 −30.94%, 3d −21.50%, 7d −23.62%); restantes regresiones directas no justificadas por MAE. Red presenta sesgo de baseline casi cero; no inferir rendimiento de cuenta. Próxima etapa PV acotada, no entrenar en reservas ni iniciar aplicación principal. Paquete privado Falsacion_Meteorologica_2026-12-19_PRIVADO.zip conserva protocolo, código y evidencia. No solicitar reexportación para esta etapa.
+
+## Segunda ronda solar por prioridad de aporte (2026-12-19)
+
+[Resultados](WEATHER_PV_PRIORITY_ROUND_2026-12-19.md). Ninguna alternativa supera de forma material al Ridge original; reducido radiación+temperatura es challenger, no aceptación independiente. Proxy físico suspendido. Heterocedasticidad y sesgo por período; intervalos estratificados mejoran globalmente a 1d pero cobertura alta irradiancia 78.95%, no calibrados. Cerrar ajuste histórico repetitivo; siguiente PV confirmación con nuevas fechas y protocolo previo. Agregación H1/H3 pendiente y realizable separadamente con corpus histórico. R4/R5 sin cambios, aplicación principal intacta. Paquete privado Segunda_Ronda_Solar_2026-12-19_PRIVADO.zip.
