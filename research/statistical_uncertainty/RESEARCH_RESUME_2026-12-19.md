@@ -1,6 +1,6 @@
 # Estado consolidado — 2026-12-19
 
-> **CHECKPOINT VIGENTE:** R2.0.1 entregado y paquete real recibido; falsaciones históricas y simulación integrada completadas. Ver [última investigación](ENERGY_BALANCE_DYNAMICS_FALSIFICATION_2026-12-19.md). Próximo: congelar protocolos prospectivos PV/H1/H3 antes de outcomes. No solicitar exportación ahora, no iniciar aplicación principal. Los apartados históricos preservan sus estados originales.
+> **CHECKPOINT VIGENTE:** Investigación histórica cerrada por el momento, por decisión del propietario. R2.0.1 entregado, falsaciones históricas y simulación integrada completadas. [Regla obligatoria de reanudación](REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md): al pedir leer/revisar, recuperar contexto, explicar líneas y preguntar «¿Por cuál línea vamos a continuar?». No iniciar línea sin elección expresa. Próximas opciones A aplicación (planificación), B preparación prospectiva, C recopilación/seguimiento, D validación al contar con datos, E investigación suspendida. No solicitar exportación ahora ni iniciar app. Los apartados históricos preservan sus estados originales y no son órdenes vigentes.
 
 ## Baseline y decisiones vigentes
 - Main anterior a esta consolidación: `fc50d999c22f0df6d80ef45cb1c2a52a29750086`. Aplicación .NET 10/WPF x64, SQLite, v0.10.0; objetivo v0.11 no liberado. Build 875 CI PASS, run 45630452568; manual QA diferida. Ver recibo y continuidad histórica. H1/H3 no implementados: Build 875 tiene tres híbridos experimentales separados R3+O1/R4+O1/R5+O1.
@@ -10,7 +10,8 @@
 - Propietario pidió consolidar primero para evitar pérdida de continuidad; después continuar R2. Autoriza y exige usar ubicación exacta para meteorología y geometría, sin necesidad de publicarla. Mantener aplicación principal en pausa.
 - Nueva investigación meteorológica complementa, no reemplaza modelos anteriores. Solo factibilidad y falsación inicial; no prometer regresiones, gemelo digital, facturación ni aprendizaje continuo sin mérito predictivo.
 
-## Orden operativo y criterios de parada
+## Orden operativo histórico y criterios de parada
+El orden siguiente describe la etapa ya recorrida; no es un mandato de reiniciar R2 o continuar automáticamente. Prevalece la [regla vigente](REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md).
 1. Confirmar HEAD y leer estos documentos; no releer historial completo sin delta.
 2. Implementar R2 básico independiente según especificación; probar contratos, normalización, cálculo, persistencia, caché, seguridad y compatibilidad R1. CI independiente; no lanzar build principal.
 3. Entregar ZIP win-x64 verificado o indicar bloqueo real, versión, fuente, checks y pasos. El propietario elige DB, carpeta y coordenadas precisas de su instalación, exporta ZIP acumulativo y lo adjunta.
@@ -56,3 +57,7 @@ Fuente `7f4da3228c757465de24a9b622072430b811de26`, [CI run 50519094647](https://
 ## Auditoría, inversor y simulación integrada (2026-12-19)
 
 [Resultados y protocolo](ENERGY_BALANCE_DYNAMICS_FALSIFICATION_2026-12-19.md). Auditoría 43.816 registros, capacidades aparentes 13.43/12.78kWh. Transición proyectada septiembre11/19 TP,39 FP. Simulación 1/6/12/24h no supera gate, 12h mejora importación pero empeora SOC; 24h solo6 ventanas. Cerrar esta especificación y tuning histórico repetitivo. Próxima acción congelar protocolos ejecutables PV/H1/H3; R4/R5 intactos, R3 cerrado. Paquetes privados Auditoria_Energetica_PRIVADO.zip, Inversor_Dinamica_PRIVADO.zip, Modelo_Energetico_Integrado_PRIVADO.zip. App intacta.
+
+## Cierre de etapa y regla de arranque (19/12/2026)
+
+Propietario ordena consolidar y detener investigación adicional por el momento. [Regla de reanudación y líneas](REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md) prevalece sobre próximos pasos anteriores. A y B disponibles bajo elección, C uso normal, D pendiente de nueva evidencia y E suspendida. La solicitud genérica de leer/revisar no autoriza cambios; preguntar qué línea continuar después de informar opciones. Sin cambios de código, datos, protocolos congelados ni builds en este checkpoint.
