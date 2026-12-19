@@ -20,7 +20,7 @@ internal static class ReleaseFoundationSmoke
             {
                 try { a(); }
                 catch (Exception ex) when (ex is IOException || ex is InvalidOperationException ||
-                    ex is SqliteException || ex is ArgumentException) { return; }
+                    ex is SqliteException || ex is ArgumentException || ex is InvalidDataException) { return; }
                 throw new InvalidOperationException("Unsafe release foundation case accepted.");
             }
             var sibling = Path.Combine(area, "SolarEnergyMonitor-Build-999999-win-x64", "Data");
