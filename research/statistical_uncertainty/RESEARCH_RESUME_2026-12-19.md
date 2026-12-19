@@ -40,3 +40,7 @@ Fuente `7f4da3228c757465de24a9b622072430b811de26`, [CI run 50519094647](https://
 ## Segunda ronda solar por prioridad de aporte (2026-12-19)
 
 [Resultados](WEATHER_PV_PRIORITY_ROUND_2026-12-19.md). Ninguna alternativa supera de forma material al Ridge original; reducido radiación+temperatura es challenger, no aceptación independiente. Proxy físico suspendido. Heterocedasticidad y sesgo por período; intervalos estratificados mejoran globalmente a 1d pero cobertura alta irradiancia 78.95%, no calibrados. Cerrar ajuste histórico repetitivo; siguiente PV confirmación con nuevas fechas y protocolo previo. Agregación H1/H3 pendiente y realizable separadamente con corpus histórico. R4/R5 sin cambios, aplicación principal intacta. Paquete privado Segunda_Ronda_Solar_2026-12-19_PRIVADO.zip.
+
+## Agregación histórica H1/H3 (2026-12-19)
+
+[Resultados y decisión](HYBRID_AGGREGATION_ROUND_2026-12-19.md): 80.000 intradiarios y 20.000 multidiarios, 840.000 componentes. Independencia falla en escenarios densos y 28d; dependencia empírica mejora diario pero no 28d; rango común muy ancho, no calibrado. H1 sigue provisional preferente, H3 alternativo, O1 fallback. Siguiente: ensayo causal de actualización de donantes sin acceso a vacíos ocultos, protocolo previo; no iniciar app ni repuntuar reservas. ZIP privado Agregacion_H1_H3_2026-12-19_PRIVADO.zip. No nueva telemetría, R4/R5 sin cambio.
