@@ -2,14 +2,15 @@
 
 **Checkpoint 2026-12-19, America/Santiago.** Rama canónica `main`.
 
-> **Último hito:** [Research Exporter R2 0.2.1 entregado, búsqueda por dirección, CI PASS y ZIP verificado](research/statistical_uncertainty/RESEARCH_EXPORTER_R2_DELIVERY_2026-12-19.md). Próxima acción: propietario ejecuta R2 y adjunta ZIP privado. Aplicación principal en pausa.
+> **Último hito:** [Primera falsación meteorológica completada](research/statistical_uncertainty/WEATHER_FIRST_FALSIFICATION_2026-12-19.md). R2 real recibido y verificado; solo PV supera claramente el primer filtro. Próxima acción: investigación PV acotada; aplicación principal en pausa.
 
 Leer en este orden:
 1. [Estado consolidado y orden de reanudación](research/statistical_uncertainty/RESEARCH_RESUME_2026-12-19.md).
 2. [Evidencia R3, R4/R5, O1/C2 y H1/H2/H3](research/statistical_uncertainty/GRID_IMPORT_EVIDENCE_2026-12-19.md).
 3. [Requisito próximo build: H1 habitual y H3 alternativo](solar_of_things_windows_app/HYBRID_H1_H2_H3_NEXT_BUILD_2026-12-19.md).
 4. [Plan de falsación meteorológica](research/statistical_uncertainty/WEATHER_ENERGY_FALSIFICATION_PLAN_2026-12-19.md).
-5. [Especificación Research Exporter R2](research/statistical_uncertainty/research_exporter/RESEARCH_EXPORTER_R2_SPEC_2026-12-19.md).
-6. [Continuidad histórica de la aplicación](solar_of_things_windows_app/CONTINUITY_STATUS.md) y [recibo Build 875](solar_of_things_windows_app/HYBRID_R345_2026-11-25.md).
+5. [Primera falsación meteorológica](research/statistical_uncertainty/WEATHER_FIRST_FALSIFICATION_2026-12-19.md).
+6. [Especificación Research Exporter R2](research/statistical_uncertainty/research_exporter/RESEARCH_EXPORTER_R2_SPEC_2026-12-19.md).
+7. [Continuidad histórica de la aplicación](solar_of_things_windows_app/CONTINUITY_STATUS.md) y [recibo Build 875](solar_of_things_windows_app/HYBRID_R345_2026-11-25.md).
 
 El propietario autorizó consolidar primero y luego desarrollar únicamente R2. La aplicación principal permanece en pausa. No repetir scoring R3 ni consumir las reservas R4/R5. Ubicación precisa obligatoria en el análisis meteorológico: configuración local y paquete privado, nunca dirección personal ni coordenadas exactas en este repo público. No publicar DB, telemetría, credenciales ni predicciones individuales.
