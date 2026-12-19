@@ -44,3 +44,7 @@ Fuente `7f4da3228c757465de24a9b622072430b811de26`, [CI run 50519094647](https://
 ## Agregación histórica H1/H3 (2026-12-19)
 
 [Resultados y decisión](HYBRID_AGGREGATION_ROUND_2026-12-19.md): 80.000 intradiarios y 20.000 multidiarios, 840.000 componentes. Independencia falla en escenarios densos y 28d; dependencia empírica mejora diario pero no 28d; rango común muy ancho, no calibrado. H1 sigue provisional preferente, H3 alternativo, O1 fallback. Siguiente: ensayo causal de actualización de donantes sin acceso a vacíos ocultos, protocolo previo; no iniciar app ni repuntuar reservas. ZIP privado Agregacion_H1_H3_2026-12-19_PRIVADO.zip. No nueva telemetría, R4/R5 sin cambio.
+
+## Actualización causal de donantes (2026-12-19)
+
+[Resultado](HYBRID_CAUSAL_UPDATE_2026-12-19.md): mismos 20.000 escenarios, 120.000 componentes, 152M paths R5. MAE 28d independiente mejora O1 22.79%, H1 21.30%, H3 14.20%, cobertura actualizada 81.25/77.27/67.52%, ninguno cumple 85%; O1 menor MAE y H1 menor score. Empírico falla 28d, rango común sobrecubre. 7d aporte no material. Cerrar tuning histórico repetitivo, preservar política provisional H1/H3 y O1 referencia; no afirmar aceptación mensual. Próxima prioridad nuevas fechas, R4/R5 y PV confirmación previa a outcomes, H1/H3 independiente. Aplicación principal intacta. Paquete privado Actualizacion_Causal_H1_H3_2026-12-19_PRIVADO.zip.
