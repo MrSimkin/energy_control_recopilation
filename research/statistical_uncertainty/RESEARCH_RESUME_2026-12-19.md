@@ -1,5 +1,7 @@
 # Estado consolidado — 2026-12-19
 
+> **ACTUALIZACIÓN FINAL:** R2 0.2.0 implementado, CI PASS, artefacto verificado y entregado. Ver [recibo de entrega](RESEARCH_EXPORTER_R2_DELIVERY_2026-12-19.md). No repetir implementación. Siguiente acción: ejecutar R2 con coordenadas exactas y adjuntar ZIP privado; no iniciar aplicación principal. Los puntos de baseline siguientes preservan el estado anterior a la entrega.
+
 ## Baseline y decisiones vigentes
 - Main anterior a esta consolidación: `fc50d999c22f0df6d80ef45cb1c2a52a29750086`. Aplicación .NET 10/WPF x64, SQLite, v0.10.0; objetivo v0.11 no liberado. Build 875 CI PASS, run 45630452568; manual QA diferida. Ver recibo y continuidad histórica. H1/H3 no implementados: Build 875 tiene tres híbridos experimentales separados R3+O1/R4+O1/R5+O1.
 - Research Exporter R1 independiente, `research_exporter/`, WPF, Mode=ReadOnly, contrato CSV v1. No recuerda ubicaciones; conserva el contrato de extracción actual.

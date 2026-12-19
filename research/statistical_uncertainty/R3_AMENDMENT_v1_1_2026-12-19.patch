@@ -1,0 +1,122 @@
+--- phase2r_r3_future_validation.py
++++ r3_amended_v1_1.py
+@@ -29,7 +29,9 @@
+ import numpy as np
+ import pandas as pd
+ 
+-HARNESS_VERSION = "phase2r-r3-future-validation.v1"
++HARNESS_VERSION = "phase2r-r3-future-validation.v1.1"
++FROZEN_RANDOM_NAMESPACE = "phase2r-r3-future-validation.v1"
++AMENDMENT = "2026-12-19: strict real duration and 225-minute long-window substitute"
+ PROTOCOL_FILE = "PHASE2R_R3_FUTURE_VALIDATION_PROTOCOL_2026-09-30.md"
+ CANDIDATE = "grid-import-boundary-residual-dayweighted-240m.candidate-v4"
+ FUTURE_START = date(2026, 9, 28)
+@@ -319,13 +321,16 @@
+     targets: list[Target] = []
+     by_date = grid.groupby("local_date", sort=True).indices
+ 
+-    for duration in DURATIONS_MIN:
++    long_slots: set[tuple[str, int]] = set()
++    for duration in DURATIONS_MIN + (225,):
+         k = duration // 5
+         for local_date, raw_idxs in by_date.items():
+             if local_date not in eligible_dates or pd.Timestamp(local_date).date() < FUTURE_START:
+                 continue
+             idxs = np.asarray(raw_idxs, dtype=int)
+             for lo, hi in TIME_BANDS:
++                if duration == 225 and (local_date, lo) in long_slots:
++                    continue
+                 chosen: tuple[int, int] | None = None
+                 for pos in range(0, len(idxs) - k):
+                     s = int(idxs[pos])
+@@ -340,11 +345,18 @@
+                         continue
+                     if not bool(np.all(regular[s:e])):
+                         continue
++                    actual_minutes = (grid.at[e, "ts_utc"] - grid.at[s, "ts_utc"]).total_seconds() / 60.0
++                    if not 15.0 < actual_minutes <= 240.0:
++                        continue
++                    if duration == 225 and not 180.0 < actual_minutes <= 240.0:
++                        continue
+                     chosen = (s, e)
+                     break
+                 if chosen is None:
+                     continue
+                 s, e = chosen
++                if duration == 240:
++                    long_slots.add((local_date, lo))
+                 start_utc = grid.at[s, "ts_utc"]
+                 end_utc = grid.at[e, "ts_utc"]
+                 start_local = grid.at[s, "ts_local"]
+@@ -563,6 +575,8 @@
+     insufficient = int((eligibility["r3_status"] != "OK").sum()) if structural_total else 0
+     metadata = {
+         "harness_version": HARNESS_VERSION,
++        "amendment": AMENDMENT,
++        "frozen_random_namespace": FROZEN_RANDOM_NAMESPACE,
+         "harness_sha256": harness_sha256(),
+         "protocol_file": PROTOCOL_FILE,
+         "candidate": CANDIDATE,
+@@ -593,7 +607,7 @@
+     bad = (~regular).astype(np.int32)
+     bad_prefix = np.concatenate([[0], np.cumsum(bad)])
+     chunk_sizes: set[int] = set()
+-    for duration in DURATIONS_MIN:
++    for duration in DURATIONS_MIN + (225,):
+         remaining = duration // 5
+         while remaining > 0:
+             c = min(24, remaining)
+@@ -699,7 +713,7 @@
+     by_day = d.groupby("local_date")[covered_col].agg(["sum", "count"]).to_numpy(dtype=float)
+     if len(by_day) <= 1:
+         return point, point, point
+-    rng = np.random.default_rng(seed64(HARNESS_VERSION, "cluster", label, CLUSTER_BOOTSTRAP_REPS))
++    rng = np.random.default_rng(seed64(FROZEN_RANDOM_NAMESPACE, "cluster", label, CLUSTER_BOOTSTRAP_REPS))
+     reps = np.empty(CLUSTER_BOOTSTRAP_REPS, dtype=float)
+     n = len(by_day)
+     for i in range(CLUSTER_BOOTSTRAP_REPS):
+@@ -813,7 +827,7 @@
+ ) -> pd.DataFrame:
+     rows: list[dict] = []
+     for scenario in scenarios:
+-        rng = np.random.default_rng(seed64(HARNESS_VERSION, "multi", scenario["scenario_id"], simulations))
++        rng = np.random.default_rng(seed64(FROZEN_RANDOM_NAMESPACE, "multi", scenario["scenario_id"], simulations))
+         totals = np.zeros(simulations, dtype=float)
+         truth = 0.0
+         component_ids: list[str] = []
+@@ -872,6 +886,8 @@
+     output_dir.mkdir(parents=True, exist_ok=True)
+     lock = {
+         "harness_version": HARNESS_VERSION,
++        "amendment": AMENDMENT,
++        "frozen_random_namespace": FROZEN_RANDOM_NAMESPACE,
+         "harness_sha256": harness_sha256(),
+         "packages": [asdict(x) for x in package_infos],
+         "stopping_date": stopping_date,
+@@ -879,6 +895,9 @@
+     }
+     score_lock.write_text(json.dumps(json_ready(lock), indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+ 
++    # Avoid even computing calibration residuals after the official stopping date.
++    # The sorted prefix retains the target indices and all causal donors.
++    grid = grid[grid["local_date"] <= stopping_date].copy()
+     arrays = build_arrays(grid, with_energy=True)
+     calibration = build_calibration_windows(grid, arrays, with_residuals=True)
+     valid_starts = precompute_valid_block_starts(arrays)
+@@ -1062,6 +1081,8 @@
+     )
+     score_metadata = {
+         "harness_version": HARNESS_VERSION,
++        "amendment": AMENDMENT,
++        "frozen_random_namespace": FROZEN_RANDOM_NAMESPACE,
+         "harness_sha256": harness_sha256(),
+         "protocol_file": PROTOCOL_FILE,
+         "candidate": CANDIDATE,
+@@ -1113,6 +1134,7 @@
+     assert duration_group(60) == "G60_120"
+     assert duration_group(180) == "G60_120"
+     assert duration_group(240) == "G240"
++    assert duration_group(225) == "G240"
+     assert math.isclose(boundary_bridge_kwh(1000.0, 1000.0, 1.0), 1.0)
+     v = np.array([1.0, 2.0, 3.0])
+     w = np.array([0.2, 0.6, 0.2])

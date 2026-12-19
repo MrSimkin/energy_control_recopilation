@@ -2,6 +2,8 @@
 
 **Checkpoint 2026-12-19, America/Santiago.** Rama canónica `main`.
 
+> **Último hito:** [Research Exporter R2 0.2.0 entregado, CI PASS y ZIP verificado](research/statistical_uncertainty/RESEARCH_EXPORTER_R2_DELIVERY_2026-12-19.md). Próxima acción: propietario ejecuta R2 y adjunta ZIP privado. Aplicación principal en pausa.
+
 Leer en este orden:
 1. [Estado consolidado y orden de reanudación](research/statistical_uncertainty/RESEARCH_RESUME_2026-12-19.md).
 2. [Evidencia R3, R4/R5, O1/C2 y H1/H2/H3](research/statistical_uncertainty/GRID_IMPORT_EVIDENCE_2026-12-19.md).
