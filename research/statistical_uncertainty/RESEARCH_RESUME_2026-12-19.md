@@ -1,6 +1,6 @@
 # Estado consolidado — 2026-12-19
 
-> **ACTUALIZACIÓN FINAL:** R2 0.2.0 implementado, CI PASS, artefacto verificado y entregado. Ver [recibo de entrega](RESEARCH_EXPORTER_R2_DELIVERY_2026-12-19.md). No repetir implementación. Siguiente acción: ejecutar R2 con coordenadas exactas y adjuntar ZIP privado; no iniciar aplicación principal. Los puntos de baseline siguientes preservan el estado anterior a la entrega.
+> **CHECKPOINT VIGENTE:** R2.0.1 entregado y paquete real recibido; falsaciones históricas y simulación integrada completadas. Ver [última investigación](ENERGY_BALANCE_DYNAMICS_FALSIFICATION_2026-12-19.md). Próximo: congelar protocolos prospectivos PV/H1/H3 antes de outcomes. No solicitar exportación ahora, no iniciar aplicación principal. Los apartados históricos preservan sus estados originales.
 
 ## Baseline y decisiones vigentes
 - Main anterior a esta consolidación: `fc50d999c22f0df6d80ef45cb1c2a52a29750086`. Aplicación .NET 10/WPF x64, SQLite, v0.10.0; objetivo v0.11 no liberado. Build 875 CI PASS, run 45630452568; manual QA diferida. Ver recibo y continuidad histórica. H1/H3 no implementados: Build 875 tiene tres híbridos experimentales separados R3+O1/R4+O1/R5+O1.
@@ -52,3 +52,7 @@ Fuente `7f4da3228c757465de24a9b622072430b811de26`, [CI run 50519094647](https://
 ## Falsación meteorológica de vacíos
 
 [Resultados](WEATHER_GAP_FALSIFICATION_2026-12-19.md): 40.140 ventanas, ningún candidato supera gate incremental. Cerrar especificaciones M1/M2/M3; propuesta prospectiva PV/H1/H3 pendiente de congelación ejecutable. R4/R5 sin cambio. App intacta.
+
+## Auditoría, inversor y simulación integrada (2026-12-19)
+
+[Resultados y protocolo](ENERGY_BALANCE_DYNAMICS_FALSIFICATION_2026-12-19.md). Auditoría 43.816 registros, capacidades aparentes 13.43/12.78kWh. Transición proyectada septiembre11/19 TP,39 FP. Simulación 1/6/12/24h no supera gate, 12h mejora importación pero empeora SOC; 24h solo6 ventanas. Cerrar esta especificación y tuning histórico repetitivo. Próxima acción congelar protocolos ejecutables PV/H1/H3; R4/R5 intactos, R3 cerrado. Paquetes privados Auditoria_Energetica_PRIVADO.zip, Inversor_Dinamica_PRIVADO.zip, Modelo_Energetico_Integrado_PRIVADO.zip. App intacta.

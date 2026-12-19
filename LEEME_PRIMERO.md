@@ -2,7 +2,7 @@
 
 **Checkpoint 2026-12-19, America/Santiago.** Rama canónica `main`.
 
-> **Último hito:** [Falsación meteorológica de vacíos](research/statistical_uncertainty/WEATHER_GAP_FALSIFICATION_2026-12-19.md). Ningún candidato supera gate incremental; preparación prospectiva propuesta, no congelada. Aplicación principal en pausa.
+> **Último hito:** [Auditoría y falsación integrada](research/statistical_uncertainty/ENERGY_BALANCE_DYNAMICS_FALSIFICATION_2026-12-19.md). Ningún horizonte cumple el gate; cerrar tuning histórico, preparar congelación prospectiva PV/H1/H3. R4/R5 intactos; aplicación en pausa.
 
 Leer en este orden:
 1. [Estado consolidado y orden de reanudación](research/statistical_uncertainty/RESEARCH_RESUME_2026-12-19.md).
@@ -18,4 +18,6 @@ Leer en este orden:
 
 El propietario autorizó consolidar primero y luego desarrollar únicamente R2. La aplicación principal permanece en pausa. No repetir scoring R3 ni consumir las reservas R4/R5. Ubicación precisa obligatoria en el análisis meteorológico: configuración local y paquete privado, nunca dirección personal ni coordenadas exactas en este repo público. No publicar DB, telemetría, credenciales ni predicciones individuales.
 
-[Última investigación y propuesta prospectiva](research/statistical_uncertainty/WEATHER_GAP_FALSIFICATION_2026-12-19.md).
+[Falsación meteorológica de vacíos y propuesta prospectiva](research/statistical_uncertainty/WEATHER_GAP_FALSIFICATION_2026-12-19.md).
+
+[Última investigación: balance, inversor y simulación integrada](research/statistical_uncertainty/ENERGY_BALANCE_DYNAMICS_FALSIFICATION_2026-12-19.md).
