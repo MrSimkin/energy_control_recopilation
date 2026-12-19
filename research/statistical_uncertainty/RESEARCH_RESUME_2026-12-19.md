@@ -61,3 +61,6 @@ Fuente `7f4da3228c757465de24a9b622072430b811de26`, [CI run 50519094647](https://
 ## Cierre de etapa y regla de arranque (19/12/2026)
 
 Propietario ordena consolidar y detener investigación adicional por el momento. [Regla de reanudación y líneas](REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md) prevalece sobre próximos pasos anteriores. A y B disponibles bajo elección, C uso normal, D pendiente de nueva evidencia y E suspendida. La solicitud genérica de leer/revisar no autoriza cambios; preguntar qué línea continuar después de informar opciones. Sin cambios de código, datos, protocolos congelados ni builds en este checkpoint.
+
+## Línea A — preparación v1.0 (19/12/2026)
+El propietario elige A. [Auditoría y plan de release](../../solar_of_things_windows_app/V100_RELEASE_READINESS_AND_PLAN_2026-12-19.md) documentados; propuesta de alcance pendiente de aprobación. No nuevo build, updater ni release, investigación en pausa y reservas intactas. No repetir auditoría al retomar; ejecutar primera tanda R01–R03 una vez aprobado el alcance.

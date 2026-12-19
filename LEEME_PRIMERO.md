@@ -2,12 +2,13 @@
 
 **Checkpoint 2026-12-19, America/Santiago.** Rama canónica `main`.
 
-> **Checkpoint vigente:** Investigación histórica cerrada por el momento, por decisión del propietario. [Regla obligatoria de reanudación y líneas](research/statistical_uncertainty/REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md). Aplicación principal en pausa; validación prospectiva pendiente.
+> **Checkpoint vigente:** Línea A elegida por el propietario: auditar y preparar Solar Energy Monitor 1.0. [Auditoría y alcance de release](solar_of_things_windows_app/V100_RELEASE_READINESS_AND_PLAN_2026-12-19.md). Investigación histórica cerrada por el momento; propuesta de alcance pendiente de aprobación, sin nuevo build/release.
 
 ## Antes de continuar: elección del propietario
 Una petición de leer o revisar el proyecto exige recuperar contexto, explicar las líneas disponibles y sus bloqueos en términos simples, y preguntar **«¿Por cuál línea vamos a continuar?»**. No iniciar trabajo de una línea hasta elección explícita. Si ya fue elegida, no volver a preguntar. Consultar la [regla vigente](research/statistical_uncertainty/REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md) antes de cualquier orden histórico.
 
 Leer en este orden:
+- Para línea A: [Auditoría v1.0, alcance y gates](solar_of_things_windows_app/V100_RELEASE_READINESS_AND_PLAN_2026-12-19.md).
 0. [Regla vigente de reanudación y líneas activas](research/statistical_uncertainty/REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md).
 1. [Estado consolidado y orden de reanudación](research/statistical_uncertainty/RESEARCH_RESUME_2026-12-19.md).
 2. [Evidencia R3, R4/R5, O1/C2 y H1/H2/H3](research/statistical_uncertainty/GRID_IMPORT_EVIDENCE_2026-12-19.md).
