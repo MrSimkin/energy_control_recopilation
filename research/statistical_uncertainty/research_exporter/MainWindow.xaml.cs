@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Media;
+using System.Net.Http;
 using System.Windows;
 using Microsoft.Win32;
 
@@ -18,11 +19,13 @@ public partial class MainWindow : Window
             Path.GetDirectoryName(DatabasePathTextBox.Text)??Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory):_saved.OutputFolder;
         if(string.IsNullOrWhiteSpace(OutputFolderTextBox.Text))OutputFolderTextBox.Text=Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         WeatherCheck.IsChecked=_saved.IncludeWeather;
+        AddressBox.Text=_saved.AddressQuery;
         if(_saved.Site is SiteLocation site)
         {
             LatitudeBox.Text=R2Csv.F(site.Latitude);LongitudeBox.Text=R2Csv.F(site.Longitude);
             TiltBox.Text=R2Csv.F(site.TiltDegrees);AzimuthBox.Text=R2Csv.F(site.AzimuthNorthClockwiseDegrees);
             ContextBox.Text=site.PanelContext;
+            AddressStatus.Text="Ubicación guardada: "+site.CoordinateSource+" / "+site.CoordinatePrecision;
         }
         if(failed)StatusText.Text="No se pudo leer la configuración anterior; revisa las ubicaciones.";
     }
@@ -42,6 +45,45 @@ public partial class MainWindow : Window
         if(Directory.Exists(OutputFolderTextBox.Text))dialog.InitialDirectory=OutputFolderTextBox.Text;
         if(dialog.ShowDialog(this)==true)OutputFolderTextBox.Text=dialog.FolderName;
     }
+    private async void FindAddress_Click(object sender,RoutedEventArgs e)
+    {
+        var query=AddressBox.Text.Trim();
+        if(query.Length<8){AddressStatus.Text="Introduce calle, número, comuna y país.";return;}
+        InputPanel.IsEnabled=false;GenerateButton.IsEnabled=false;
+        AddressResults.ItemsSource=null;AddressStatus.Text="Buscando dirección numerada…";
+        try
+        {
+            using var http=new HttpClient{Timeout=TimeSpan.FromSeconds(20)};
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("SolarOfThings-ResearchExporter/2.0.1");
+            var matches=await R2Geocoder.SearchAsync(query,http);
+            AddressResults.ItemsSource=matches;
+            if(matches.Count>0)
+            {
+                AddressResults.SelectedIndex=0;
+                AddressStatus.Text="Comprueba calle, número y comuna del resultado antes de pulsar Usar y guardar.";
+            }
+            else AddressStatus.Text="No hay dirección numerada en el proveedor. Prueba otra escritura o pega coordenadas de un mapa. No se usará un centroide de comuna.";
+        }
+        catch(Exception ex){AddressStatus.Text="Búsqueda no disponible ("+ex.GetType().Name+"). Puedes volver a intentar o pegar coordenadas manualmente.";}
+        finally{InputPanel.IsEnabled=true;GenerateButton.IsEnabled=true;}
+    }
+    private void UseAddress_Click(object sender,RoutedEventArgs e)
+    {
+        if(AddressResults.SelectedItem is not AddressCandidate c){AddressStatus.Text="Selecciona una dirección encontrada.";return;}
+        if(MessageBox.Show(this,"¿Corresponde esta dirección a la instalación?"+Environment.NewLine+c.Label+Environment.NewLine+
+            "Se usará el punto geocodificado del edificio o dirección; no se afirma precisión de panel.","Confirmar ubicación",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        try
+        {
+            var site=new SiteLocation(c.Latitude,c.Longitude,Optional(TiltBox.Text,"inclinación"),
+                Optional(AzimuthBox.Text,"azimut"),ContextBox.Text.Trim(),"photon_openstreetmap_address","address_level_unverified_panel");
+            site.Validate();
+            LatitudeBox.Text=R2Csv.F(site.Latitude);LongitudeBox.Text=R2Csv.F(site.Longitude);
+            var next=new R2Settings(DatabasePathTextBox.Text.Trim(),OutputFolderTextBox.Text.Trim(),WeatherCheck.IsChecked==true,site,AddressBox.Text.Trim());
+            next.Save(R2Settings.LocalRoot);_saved=next;
+            AddressStatus.Text="Coordenadas completadas y guardadas. Precisión: dirección numerada, no punto de panel verificado.";
+        }
+        catch(Exception ex){AddressStatus.Text="No se pudo guardar: "+ex.Message;}
+    }
     private static double? Optional(string text,string field)=>
         string.IsNullOrWhiteSpace(text)?null:R2Settings.ParseNumber(text,field);
     private async void Generate_Click(object sender,RoutedEventArgs e)
@@ -59,9 +101,11 @@ public partial class MainWindow : Window
                 site=new SiteLocation(R2Settings.ParseNumber(LatitudeBox.Text,"latitud"),
                     R2Settings.ParseNumber(LongitudeBox.Text,"longitud"),Optional(TiltBox.Text,"inclinación"),
                     Optional(AzimuthBox.Text,"azimut"),ContextBox.Text.Trim());
+                if(_saved.Site is SiteLocation prior && prior.Latitude==site.Latitude && prior.Longitude==site.Longitude)
+                    site=site with { CoordinateSource=prior.CoordinateSource, CoordinatePrecision=prior.CoordinatePrecision };
                 site.Validate();
             }
-            options=new R2Settings(Path.GetFullPath(database),Path.GetFullPath(output),include,site);
+            options=new R2Settings(Path.GetFullPath(database),Path.GetFullPath(output),include,site,AddressBox.Text.Trim());
             Directory.CreateDirectory(options.OutputFolder);
             try{options.Save(R2Settings.LocalRoot);_saved=options;}
             catch(Exception ex) when(ex is IOException or UnauthorizedAccessException)

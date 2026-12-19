@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace SolarOfThings.ResearchExporter;
 
 internal sealed record SiteLocation(double Latitude, double Longitude, double? TiltDegrees = null,
-    double? AzimuthNorthClockwiseDegrees = null, string PanelContext = "")
+    double? AzimuthNorthClockwiseDegrees = null, string PanelContext = "", string CoordinateSource = "manual", string CoordinatePrecision = "user_supplied")
 {
     public void Validate()
     {
@@ -20,7 +20,7 @@ internal sealed record SiteLocation(double Latitude, double Longitude, double? T
 }
 
 internal sealed record R2Settings(string DatabasePath = "", string OutputFolder = "",
-    bool IncludeWeather = true, SiteLocation? Site = null)
+    bool IncludeWeather = true, SiteLocation? Site = null, string AddressQuery = "")
 {
     internal static string LocalRoot => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

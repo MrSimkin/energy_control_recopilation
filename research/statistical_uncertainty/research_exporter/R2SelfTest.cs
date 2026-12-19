@@ -35,7 +35,15 @@ internal static class R2SelfTest
             catch(ArgumentException){}
             Check(R2Weather.CacheKey(R2Weather.RequestUri(R2Weather.Sources[0],site,new(2024,3,1),new(2024,3,20)))!=
                 R2Weather.CacheKey(R2Weather.RequestUri(R2Weather.Sources[0],site with{Latitude=site.Latitude+.000001},new(2024,3,1),new(2024,3,20))),"cache site isolation");
+            var geocoded=R2Geocoder.Parse("""
+                {"features":[{"geometry":{"coordinates":[-70.123456,-33.123456]},"properties":{"street":"Fixture","housenumber":"123","city":"Fixture City","country":"Chile"}},{"geometry":{"coordinates":[-70,-33]},"properties":{"type":"city","city":"Fixture City"}}]}
+                """);
+            Check(geocoded.Count==1&&geocoded[0].Latitude==-33.123456&&geocoded[0].Longitude==-70.123456,"address geocoder coordinates order and centroid rejection");
+            var addressSettings=settings with { AddressQuery="Fixture 123, Fixture City, Chile", Site=site with { CoordinateSource="photon_openstreetmap_address",CoordinatePrecision="address_level_unverified_panel" } };
+            addressSettings.Save(temp);
+            Check(R2Settings.Load(temp,out failed)==addressSettings&&!failed,"address provenance persists");
             lines.Add("PASS: exact coordinates, settings, locale and cache isolation");
+            lines.Add("PASS: geocoder address candidate, lat/lon order, centroid rejection and persistence");
 
             var start=new DateTimeOffset(2024,3,20,10,58,0,TimeSpan.Zero);
             var bins=new Dictionary<DateTimeOffset,HourValue>();

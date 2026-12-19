@@ -29,7 +29,18 @@
                         <StackPanel Margin="0,12,0,0" IsEnabled="{Binding ElementName=WeatherCheck,Path=IsChecked}">
                             <TextBlock Text="4. Ubicación exacta de la instalación (WGS84)" FontSize="16" FontWeight="SemiBold"/>
                             <TextBlock Margin="0,5,0,7" TextWrapping="Wrap" Foreground="#57606A"
-                                       Text="Copia las coordenadas del punto real de los paneles desde tu mapa. No redondees a comuna ni asumas orientación. Se guardan localmente y se envían a Open-Meteo; el ZIP privado también las incluye."/>
+                                       Text="Busca la dirección de la instalación o introduce las coordenadas manualmente. La dirección numerada es suficiente para el clima regional; no identifica el punto exacto del panel. Los datos se guardan localmente."/>
+                            <TextBlock Text="Dirección (calle, número, comuna, país)" Margin="0,4,0,0"/>
+                            <DockPanel Margin="0,4,0,0">
+                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,6" Content="Buscar dirección" Click="FindAddress_Click"/>
+                                <TextBox x:Name="AddressBox" Padding="8,5"/>
+                            </DockPanel>
+                            <TextBlock Text="La búsqueda envía la dirección a Photon/OpenStreetMap. No incluyas número de departamento. Datos © OpenStreetMap contributors." Foreground="#57606A" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                            <DockPanel Margin="0,5,0,0">
+                                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="10,6" Content="Usar y guardar" Click="UseAddress_Click"/>
+                                <ComboBox x:Name="AddressResults" DisplayMemberPath="Display" MinHeight="32"/>
+                            </DockPanel>
+                            <TextBlock x:Name="AddressStatus" Margin="0,4,0,7" TextWrapping="Wrap" Foreground="#57606A"/>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                 <StackPanel><TextBlock Text="Latitud (−90 a 90)"/><TextBox x:Name="LatitudeBox" Margin="0,4,0,0" Padding="8,5"/></StackPanel>

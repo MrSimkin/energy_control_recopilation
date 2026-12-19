@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item research/statistical_uncertainty/research_exporter/README.md artifacts/ResearchExporter/README.md -Force
-          "Exporter R2 0.2.0 | Source ${{ github.sha }} | Run ${{ github.run_id }}" | Set-Content artifacts/ResearchExporter/BUILD.txt
+          "Exporter R2 0.2.1 | Source ${{ github.sha }} | Run ${{ github.run_id }}" | Set-Content artifacts/ResearchExporter/BUILD.txt
 
       - name: Upload Research Exporter R2
         uses: actions/upload-artifact@v4

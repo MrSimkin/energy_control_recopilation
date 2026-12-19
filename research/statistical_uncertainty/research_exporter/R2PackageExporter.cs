@@ -16,7 +16,7 @@ internal sealed class InlineProgress<T>(Action<T> report):IProgress<T>
 }
 internal static class R2PackageExporter
 {
-    internal const string Version="research-exporter.v2";
+    internal const string Version="research-exporter.v2.0.1";
     private static readonly JsonSerializerOptions JsonOptions=new(){WriteIndented=true};
 
     internal static async Task<R2ExportResult> ExportAsync(R2Settings options,IProgress<ExportProgress>? progress)
@@ -81,8 +81,8 @@ internal static class R2PackageExporter
                 site="research-site-1",coordinate_system="WGS84",latitude=site.Latitude,longitude=site.Longitude,
                 panel_tilt_degrees=site.TiltDegrees,panel_azimuth_north_clockwise_degrees=site.AzimuthNorthClockwiseDegrees,
                 panel_context=site.PanelContext,timezone=zoneId,
-                exact_coordinates_owner_authorized=true,
-                caveat="User-supplied site coordinates; weather model grid is not on-panel irradiance. No orientation or shading inferred."
+                exact_coordinates_owner_authorized=true,coordinate_source=site.CoordinateSource,coordinate_precision=site.CoordinatePrecision,
+                caveat="Owner-authorized site coordinates; address-level geocoding is not a verified panel position. Weather model grid is not on-panel irradiance. No orientation or shading inferred."
             });
             var sources=R2Weather.Sources.Select(s=>new{
                 source=s.Name,endpoint=s.Endpoint,model=s.Model,variables=s.Variables,

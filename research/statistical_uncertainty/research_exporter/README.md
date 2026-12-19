@@ -20,3 +20,6 @@ R1: normalized_metrics.csv, mode_context.csv, historical_soc_config.csv, history
 
 ## Pruebas
 El workflow independiente publica win-x64 y ejecuta `--self-test <ruta de recibo>` sobre datos sintéticos sin red. Pruebas de persistencia, privacidad, DB hash, R1, timestamps/DST, cobertura, nulos, cache, proveedor simulado, manifiesto. La prueba live de APIs para el sitio privado se hace en la ejecución del propietario; fixture no demuestra cobertura real. No se modifica el software principal ni se activa H1/H3.
+
+## R2.0.1: búsqueda por dirección
+Introduce calle, número, comuna, país; sin departamento. Pulsa Buscar dirección (Photon/OpenStreetMap), revisa coincidencia numerada, pulsa Usar y guardar y confirma. Lat/lon se completan y se guardan en configuración local inmediatamente; no se afirma precisión de panel. Si no hay coincidencia numerada, usar coordenadas manuales verificadas. El ZIP contiene coordenadas y procedencia, no el texto de búsqueda. Inclinación y azimut siguen opcionales. Servicio público best-effort, sin clave; no consulta automática ni masiva. No se ha probado geocodificación real del domicilio en CI. Atribución © OpenStreetMap contributors.
