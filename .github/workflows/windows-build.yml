@@ -114,16 +114,7 @@ jobs:
           $build = "${{ github.run_number }}"
           $folder = ([int]$build).ToString("D6")
           $version = (dotnet msbuild src/SolarOfThings.App/SolarOfThings.App.csproj -nologo -getProperty:SolarProductVersion).Trim()
-          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? "/DBuildFolderNumber=$folder" "tools/installer/SolarEnergyMonitor.iss"
-          if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
-
-      - name: Upload temporary Windows installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: SolarEnergyMonitor-Build-${{ github.run_number }}-win-x64-Setup
-          path: artifacts/installer/*.exe
-          if-no-files-found: error
-) { throw "Product version resolution failed" }
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Product version resolution failed" }
           & $iscc "/DProductVersion=$version" "/DBuildNumber=$build" "/DBuildFolderNumber=$folder" "tools/installer/SolarEnergyMonitor.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
 
