@@ -54,6 +54,33 @@ internal static class OfflineRecoverySmoke
             throw new InvalidOperationException("Cancelled recovery was accepted.");
         }
         catch (OperationCanceledException) { }
+        using var interrupted = new CancellationTokenSource();
+        var reachedCopy = false;
+        try
+        {
+            service.Stage(source, backup.Path, parent, interrupted.Token, bytes =>
+            {
+                if (bytes <= 0) throw new InvalidOperationException("No copied bytes.");
+                reachedCopy = true;
+                interrupted.Cancel();
+            });
+            throw new InvalidOperationException("Interrupted recovery was accepted.");
+        }
+        catch (OperationCanceledException) { }
+        if (!reachedCopy || Directory.GetDirectories(parent).Length != before)
+            throw new InvalidOperationException("Mid-copy interruption did not clean up its stage.");
+        // A process interruption may leave a folder behind; startup must reject
+        // a persisted marker rather than interpreting a partial DB as usable.
+        var incomplete = new AppPaths(Path.Combine(parent, "incomplete-fixture"));
+        var marker = Path.Combine(incomplete.DataDirectory, OfflineRecoveryStageService.IncompleteMarkerName);
+        File.WriteAllText(marker, "RECOVERY_NOT_READY");
+        var blocked = false;
+        try { OfflineRecoveryStageService.RequireNoIncompleteRecovery(incomplete); }
+        catch (InvalidDataException) { blocked = true; }
+        if (!blocked || File.ReadAllText(marker) != "RECOVERY_NOT_READY")
+            throw new InvalidOperationException("Incomplete recovery was not blocked.");
+        OfflineRecoveryStageService.RequireNoIncompleteRecovery(paths);
+        before = Directory.GetDirectories(parent).Length;
         var corrupt = Path.Combine(parent, "corrupt.zip");
         File.WriteAllText(corrupt, "not zip");
         try
@@ -94,12 +121,55 @@ internal static class OfflineRecoverySmoke
         }
         if (db.ReadExistingSchemaVersion() != 16)
             throw new InvalidOperationException("Migration failure fixture schema mismatch.");
-        var backup = new FullBackupService(db, paths).Create("1.0.0-dev.1", "synthetic", "before-migration");
+        var backups = new FullBackupService(db, paths);
+        var backup = backups.Create("1.0.0-dev.1", "synthetic", "before-migration");
         if (backup.SchemaVersion != 16)
             throw new InvalidOperationException("Pre-migration backup incorrect.");
+        // Real backup failure: a database-linked original is not present in
+        // the managed folder. Exercise the production gate, not a mock.
+        using (var c = db.OpenConnection())
+        using (var q = c.CreateCommand())
+        {
+            q.CommandText = """
+                INSERT INTO utility_bill_document(provider,original_file_name,local_pdf_path,
+                    content_sha256,content_length,page_count,parser_version,extracted_text,imported_utc)
+                VALUES('TEST','missing-before-migration.txt',$path,'',1,1,'synthetic',NULL,'2026-12-19T00:00:00Z');
+                """;
+            q.Parameters.AddWithValue("$path", Path.Combine(paths.UtilityBillDirectory, "missing-before-migration.txt"));
+            q.ExecuteNonQuery();
+        }
+        var countBefore = backups.ListLocal().Count;
         try
         {
-            db.Initialize();
+            ProtectedDatabaseInitialization.Run(db, backups, 16, true, "1.0.0-dev.1", "synthetic", "blocked");
+            throw new InvalidOperationException("Migration ran without a verified backup.");
+        }
+        catch (MigrationBackupException) { }
+        if (db.ReadExistingSchemaVersion() != 16 || backups.ListLocal().Count != countBefore ||
+            backups.VerifyLocal(backup.Path).Sha256 != backup.Sha256)
+            throw new InvalidOperationException("Failed backup modified schema or a prior archive.");
+        using (var c = db.OpenConnection())
+        using (var q = c.CreateCommand())
+        {
+            q.CommandText = "DELETE FROM utility_bill_document WHERE original_file_name='missing-before-migration.txt'; DROP VIEW reporting_battery;";
+            q.ExecuteNonQuery();
+        }
+        // With no injected DDL collision left, the same fixture would migrate
+        // successfully if the user-consent gate were accidentally bypassed.
+        var denied = false;
+        try { ProtectedDatabaseInitialization.Run(db, backups, 16, false, "1.0.0-dev.1", "synthetic", "denied"); }
+        catch (InvalidOperationException) { denied = true; }
+        if (!denied || db.ReadExistingSchemaVersion() != 16 || backups.ListLocal().Count != countBefore)
+            throw new InvalidOperationException("Unapproved migration was not blocked.");
+        using (var c = db.OpenConnection())
+        using (var q = c.CreateCommand())
+        {
+            q.CommandText = "CREATE VIEW reporting_battery AS SELECT 1 AS injected_conflict;";
+            q.ExecuteNonQuery();
+        }
+        try
+        {
+            ProtectedDatabaseInitialization.Run(db, backups, 16, true, "1.0.0-dev.1", "synthetic", "collision");
             throw new InvalidOperationException("Injected migration collision did not fail.");
         }
         catch (SqliteException) { }
@@ -118,10 +188,12 @@ internal static class OfflineRecoverySmoke
             q.CommandText = "DROP VIEW reporting_battery;";
             q.ExecuteNonQuery();
         }
-        db.Initialize();
-        if (db.ReadExistingSchemaVersion() != 17 ||
+        var migrated = ProtectedDatabaseInitialization.Run(db, backups, 16, true,
+            "1.0.0-dev.1", "synthetic", "retry");
+        if (migrated is null || migrated.SchemaVersion != 16 ||
+            db.ReadExistingSchemaVersion() != 17 ||
             FullBackupService.VerifyArchive(backup.Path).SchemaVersion != 16)
             throw new InvalidOperationException("Migration retry or prior backup failed.");
-        Console.WriteLine("Migration failure smoke PASS (v16 backup, transactional rollback, successful retry).");
+        Console.WriteLine("Migration protection smoke PASS (real backup failure, consent, v16 rollback, retry).");
     }
 }

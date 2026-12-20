@@ -14,8 +14,18 @@ namespace SolarOfThings.Core.Backup;
 /// </summary>
 public sealed class OfflineRecoveryStageService
 {
+    public const string IncompleteMarkerName = ".recovery-incomplete";
+
+    public static void RequireNoIncompleteRecovery(AppPaths paths)
+    {
+        var marker = Path.Combine(paths.DataDirectory, IncompleteMarkerName);
+        if (File.Exists(marker) || Directory.Exists(marker))
+            throw new InvalidDataException("Recuperación incompleta. No abrir estos datos. / Incomplete recovery. Do not open this Data directory.");
+    }
+
     public OfflineRecoveryStageResult Stage(AppPaths activePaths, string archivePath,
-        string recoveryParent, CancellationToken cancellationToken = default)
+        string recoveryParent, CancellationToken cancellationToken = default,
+        Action<long>? bytesCopied = null)
     {
         ArgumentNullException.ThrowIfNull(activePaths);
         cancellationToken.ThrowIfCancellationRequested();
@@ -43,6 +53,14 @@ public sealed class OfflineRecoveryStageService
         try
         {
             var staged = new AppPaths(rootOverride: stageRoot);
+            var marker = Path.Combine(staged.DataDirectory, IncompleteMarkerName);
+            using (var pending = new FileStream(marker, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                pending.Write(System.Text.Encoding.UTF8.GetBytes("RECOVERY_NOT_READY"));
+                pending.Flush(flushToDisk: true);
+            }
+            using var stageLease = DataDirectoryLease.Acquire(staged);
+            long allCopied = 0;
             var files = manifest.Files.ToDictionary(x => x.RelativePath, StringComparer.OrdinalIgnoreCase);
             using (var zip = new ZipArchive(archiveGuard, ZipArchiveMode.Read, leaveOpen: true))
             {
@@ -68,6 +86,9 @@ public sealed class OfflineRecoveryStageService
                             throw new InvalidDataException("Archive changed during recovery.");
                         hash.AppendData(buffer, 0, read);
                         output.Write(buffer, 0, read);
+                        checked { allCopied += read; }
+                        bytesCopied?.Invoke(allCopied);
+                        cancellationToken.ThrowIfCancellationRequested();
                     }
                     if (total != item.Size || !string.Equals(
                         Convert.ToHexString(hash.GetHashAndReset()), item.Sha256,
@@ -90,6 +111,7 @@ public sealed class OfflineRecoveryStageService
             File.WriteAllText(Path.Combine(stageRoot, "recovery-receipt.json"),
                 System.Text.Json.JsonSerializer.Serialize(receipt,
                     new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            File.Delete(marker);
             completed = true;
             return receipt;
         }

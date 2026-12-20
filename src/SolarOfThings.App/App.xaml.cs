@@ -52,6 +52,7 @@ public partial class App : Application
             appPaths = new AppPaths();
             _dataLease = DataDirectoryLease.Acquire(appPaths);
             DataImportService.RequireNoPendingImport(appPaths);
+            OfflineRecoveryStageService.RequireNoIncompleteRecovery(appPaths);
             priorSchemaVersion = File.Exists(appPaths.DatabasePath)
                 ? await Task.Run(() => new SqliteDatabase(appPaths).ReadExistingSchemaVersion())
                 : null;
@@ -144,54 +145,42 @@ public partial class App : Application
         _host = builder.Build();
 
         var database = _host.Services.GetRequiredService<SqliteDatabase>();
-        var backupService = _host.Services
-            .GetRequiredService<DatabaseBackupService>();
         var fullBackupService = _host.Services.GetRequiredService<FullBackupService>();
-        // Never migrate existing user data without a completed, fully
-        // verified backup. The user may postpone the update and keep the
-        // previous installation; no schema write happens in that case.
-        if (priorSchemaVersion.HasValue)
+        // The same protected initialization routine is exercised by CI.
+        var migrationApproved = false;
+        if (priorSchemaVersion.HasValue && priorSchemaVersion.Value < SqliteDatabase.CurrentSchemaVersion)
         {
-            if (priorSchemaVersion.Value < SqliteDatabase.CurrentSchemaVersion)
+            migrationApproved = MessageBox.Show(
+                "Esta versión necesita actualizar la estructura de la base de datos. " +
+                "Primero crearemos un respaldo COMPLETO verificado (base, boletas y tarifas).\n\n" +
+                "¿Continuar? No = posponer la actualización y conservar los datos.\n\n" +
+                "This version requires a schema upgrade and a verified complete backup. Continue?",
+                "Respaldo completo antes de migración / Pre-migration backup",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+            if (!migrationApproved)
             {
-                var confirmed = MessageBox.Show(
-                    "Esta versión necesita actualizar la estructura de la base de datos. " +
-                    "Primero crearemos un respaldo COMPLETO verificado (base, boletas y tarifas).\n\n" +
-                    "¿Continuar? No = posponer la actualización y conservar los datos.",
-                    "Respaldo completo antes de migración",
-                    MessageBoxButton.YesNo, MessageBoxImage.Warning);
-                if (confirmed != MessageBoxResult.Yes)
-                {
-                    Shutdown(0);
-                    return;
-                }
-                RenderStartupStatus(startupStatus,
-                    "Creando respaldo completo verificado antes de migrar...");
-                try
-                {
-                    await Task.Run(() => fullBackupService.Create(
-                        ProductInfo.ProductVersion, ProductInfo.BuildNumber,
-                        ProductInfo.SourceRevision));
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        "La migración NO comenzó: no fue posible completar y verificar " +
-                        "un respaldo íntegro. Se conservan los datos existentes.\n\n" +
-                        ex.Message,
-                        "Protección de datos", MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                    Shutdown(-1);
-                    return;
-                }
+                Shutdown(0);
+                return;
             }
         }
-
-        RenderStartupStatus(startupStatus, "Inicializando base de datos...");
+        RenderStartupStatus(startupStatus, migrationApproved
+            ? "Verificando respaldo completo e inicializando base / Verifying full backup and initializing database..."
+            : "Inicializando base de datos...");
         var databaseWatch = Stopwatch.StartNew();
         try
         {
-            await Task.Run(database.Initialize);
+            await Task.Run(() => ProtectedDatabaseInitialization.Run(database, fullBackupService,
+                priorSchemaVersion, migrationApproved, ProductInfo.ProductVersion,
+                ProductInfo.BuildNumber, ProductInfo.SourceRevision));
+        }
+        catch (MigrationBackupException ex)
+        {
+            MessageBox.Show(
+                "La migración NO comenzó: no fue posible verificar un respaldo íntegro. / Migration did NOT begin: complete backup verification failed.\n\n" +
+                ex.InnerException?.Message,
+                "Protección de datos / Data protection", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
         }
         catch (Exception ex)
         {
