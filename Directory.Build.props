@@ -4,5 +4,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
+    <!-- One product version for the application, installer and release tooling. -->
+    <SolarVersionBase>1.0.0</SolarVersionBase>
+    <SolarVersionSuffix>dev.1</SolarVersionSuffix>
+    <SolarProductVersion Condition="'$(SolarVersionSuffix)' == ''">$(SolarVersionBase)</SolarProductVersion>
+    <SolarProductVersion Condition="'$(SolarVersionSuffix)' != ''">$(SolarVersionBase)-$(SolarVersionSuffix)</SolarProductVersion>
   </PropertyGroup>
 </Project>

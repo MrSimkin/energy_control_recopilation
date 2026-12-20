@@ -20,6 +20,16 @@ public sealed class DataImportService
     private const string StagingDirectoryName = "ImportStaging";
     private readonly AppPaths _paths;
 
+    // Disabled while a transactional, verified recovery path is being prepared.
+    public static bool LegacyImportSuspended => true;
+
+    public static void RequireNoPendingImport(AppPaths paths)
+    {
+        if (File.Exists(Path.Combine(paths.RootDirectory, PendingMarkerFileName)))
+            throw new InvalidOperationException(
+                "Importación antigua pendiente: conservar staging y respaldo; requiere recuperación revisada. / Legacy import pending: preserve staging and backup; reviewed recovery required.");
+    }
+
     public DataImportService(AppPaths paths)
     {
         _paths = paths;
@@ -30,6 +40,9 @@ public sealed class DataImportService
         IProgress<DataImportProgress>? progress = null,
         CancellationToken cancellationToken = default)
     {
+        if (LegacyImportSuspended)
+            throw new InvalidOperationException(
+                "Importación por reemplazo suspendida. Seleccione la carpeta Data existente mediante configuración; no copie la base activa. / Replacement import suspended. Configure the existing Data folder; do not copy the active database.");
         var sourceData = ResolveSourceDataDirectory(selectedPath);
         var currentData = Path.GetFullPath(_paths.DataDirectory)
             .TrimEnd(Path.DirectorySeparatorChar);
@@ -137,6 +150,11 @@ public sealed class DataImportService
         AppPaths paths,
         Action<string>? status = null)
     {
+        if (LegacyImportSuspended)
+        {
+            RequireNoPendingImport(paths);
+            return new DataImportApplyResult(false, null, null);
+        }
         var markerPath = Path.Combine(paths.RootDirectory, PendingMarkerFileName);
         if (!File.Exists(markerPath))
             return new DataImportApplyResult(false, null, null);

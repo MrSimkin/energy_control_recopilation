@@ -88,7 +88,9 @@ jobs:
 
       - name: Mark test build as portable
         shell: pwsh
-        run: New-Item -Path "artifacts/SolarEnergyMonitor-win-x64/portable.mode" -ItemType File -Force
+        run: |
+          New-Item -Path "artifacts/SolarEnergyMonitor-win-x64/portable.mode" -ItemType File -Force
+          Set-Content -Path "artifacts/SolarEnergyMonitor-win-x64/distribution.mode" -Value "qa" -Encoding ascii
 
       - name: Upload portable test build
         uses: actions/upload-artifact@v4
@@ -111,7 +113,9 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found" }
           $build = "${{ github.run_number }}"
           $folder = ([int]$build).ToString("D6")
-          & $iscc "/DBuildNumber=$build" "/DBuildFolderNumber=$folder" "tools/installer/SolarEnergyMonitor.iss"
+          $version = (dotnet msbuild src/SolarOfThings.App/SolarOfThings.App.csproj -nologo -getProperty:SolarProductVersion).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Product version resolution failed" }
+          & $iscc "/DProductVersion=$version" "/DBuildNumber=$build" "/DBuildFolderNumber=$folder" "tools/installer/SolarEnergyMonitor.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
 
       - name: Upload temporary Windows installer

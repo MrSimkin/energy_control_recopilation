@@ -41,6 +41,8 @@ public sealed class SqliteDatabase
         if (_readOnlySnapshotPath is not null)
             throw new InvalidOperationException(
                 "Cannot initialize or migrate a read-only analytical snapshot.");
+        if (File.Exists(DatabasePath))
+            ReadExistingSchemaVersion();
         using var connection = OpenConnection();
 
         Execute(connection, "PRAGMA foreign_keys = ON;");
@@ -164,6 +166,26 @@ public sealed class SqliteDatabase
             throw new InvalidOperationException(
                 $"Unsupported database schema version {finalVersion}; expected {CurrentSchemaVersion}.");
         }
+    }
+
+    /// <summary>Inspect existing schema without CREATE, migrations or writable connection.</summary>
+    public int ReadExistingSchemaVersion()
+    {
+        if (!File.Exists(DatabasePath))
+            throw new FileNotFoundException("Existing database not found.", DatabasePath);
+        var builder = new SqliteConnectionStringBuilder
+        {
+            DataSource = DatabasePath,
+            Mode = SqliteOpenMode.ReadOnly,
+            Cache = SqliteCacheMode.Private,
+            Pooling = false
+        };
+        using var connection = new SqliteConnection(builder.ToString());
+        connection.Open();
+        var version = GetSchemaVersion(connection);
+        if (version < 1 || version > CurrentSchemaVersion)
+            throw new InvalidDataException($"Unsupported database schema version {version}.");
+        return version;
     }
 
     public int GetSchemaVersion()

@@ -33,6 +33,7 @@ try
         return;
     }
 
+    ReleaseFoundationSmoke.Run(root);
     ExperimentalGridCandidateSmoke.Run();
 
     // Async SQL results must not paint after an edited statement, profile
@@ -1211,6 +1212,8 @@ try
         throw new InvalidOperationException("Complete backup package smoke failed.");
     }
 
+
+    OfflineRecoverySmoke.Run(paths, complete, root);
 
     // A SHA-less v17 legacy row can still be recoverable if its *exact*
     // original path and stored length bind to one independently hashed ZIP

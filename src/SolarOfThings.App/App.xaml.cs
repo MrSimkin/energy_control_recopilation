@@ -30,6 +30,7 @@ namespace SolarOfThings.App;
 public partial class App : Application
 {
     private IHost? _host;
+    private DataDirectoryLease? _dataLease;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -44,20 +45,26 @@ public partial class App : Application
         RenderStartupStatus(startupStatus, "Abriendo Solar Energy Monitor...");
         await Dispatcher.Yield(DispatcherPriority.Background);
 
-        if (e.Args.Any(arg =>
-                string.Equals(arg, "--apply-import", StringComparison.OrdinalIgnoreCase)))
+        AppPaths appPaths;
+        int? priorSchemaVersion;
+        try
         {
-            RenderStartupStatus(startupStatus, "Preparando datos importados...");
-            await Task.Delay(900);
+            appPaths = new AppPaths();
+            _dataLease = DataDirectoryLease.Acquire(appPaths);
+            DataImportService.RequireNoPendingImport(appPaths);
+            OfflineRecoveryStageService.RequireNoIncompleteRecovery(appPaths);
+            priorSchemaVersion = File.Exists(appPaths.DatabasePath)
+                ? await Task.Run(() => new SqliteDatabase(appPaths).ReadExistingSchemaVersion())
+                : null;
         }
-
-        var appPaths = new AppPaths();
-        var importWatch = Stopwatch.StartNew();
-        var importResult = await Task.Run(() =>
-            DataImportService.ApplyPendingImport(
-                appPaths,
-                message => RenderStartupStatus(startupStatus, message)));
-        performance.Record("Startup.ImportCheck", importWatch.Elapsed);
+        catch (Exception ex)
+        {
+            MessageBox.Show("No se abrirán los datos / Data will not be opened.\n" +
+                "Cierra otras instalaciones y verifica la ruta y el esquema. / Close other installations and check the path and schema.\n\n" +
+                ex.Message, "Solar Energy Monitor", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
+        }
 
         RenderStartupStatus(startupStatus, "Inicializando base de datos...");
         await Dispatcher.Yield(DispatcherPriority.Background);
@@ -138,69 +145,51 @@ public partial class App : Application
         _host = builder.Build();
 
         var database = _host.Services.GetRequiredService<SqliteDatabase>();
-        var backupService = _host.Services
-            .GetRequiredService<DatabaseBackupService>();
         var fullBackupService = _host.Services.GetRequiredService<FullBackupService>();
-        // Never migrate existing user data without a completed, fully
-        // verified backup. The user may postpone the update and keep the
-        // previous installation; no schema write happens in that case.
-        if (File.Exists(database.DatabasePath))
+        // The same protected initialization routine is exercised by CI.
+        var migrationApproved = false;
+        if (priorSchemaVersion.HasValue && priorSchemaVersion.Value < SqliteDatabase.CurrentSchemaVersion)
         {
-            int priorSchemaVersion = 0;
-            try { priorSchemaVersion = database.GetSchemaVersion(); }
-            catch { /* Inability to read the schema must fail closed below. */ }
-            if (priorSchemaVersion < SqliteDatabase.CurrentSchemaVersion)
+            migrationApproved = MessageBox.Show(
+                "Esta versión necesita actualizar la estructura de la base de datos. " +
+                "Primero crearemos un respaldo COMPLETO verificado (base, boletas y tarifas).\n\n" +
+                "¿Continuar? No = posponer la actualización y conservar los datos.\n\n" +
+                "This version requires a schema upgrade and a verified complete backup. Continue?",
+                "Respaldo completo antes de migración / Pre-migration backup",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+            if (!migrationApproved)
             {
-                var confirmed = MessageBox.Show(
-                    "Esta versión necesita actualizar la estructura de la base de datos. " +
-                    "Primero crearemos un respaldo COMPLETO verificado (base, boletas y tarifas).\n\n" +
-                    "¿Continuar? No = posponer la actualización y conservar los datos.",
-                    "Respaldo completo antes de migración",
-                    MessageBoxButton.YesNo, MessageBoxImage.Warning);
-                if (confirmed != MessageBoxResult.Yes)
-                {
-                    Shutdown(0);
-                    return;
-                }
-                RenderStartupStatus(startupStatus,
-                    "Creando respaldo completo verificado antes de migrar...");
-                try
-                {
-                    await Task.Run(() => fullBackupService.Create(
-                        ProductInfo.ProductVersion, ProductInfo.BuildNumber,
-                        ProductInfo.SourceRevision));
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(
-                        "La migración NO comenzó: no fue posible completar y verificar " +
-                        "un respaldo íntegro. Se conservan los datos existentes.\n\n" +
-                        ex.Message,
-                        "Protección de datos", MessageBoxButton.OK,
-                        MessageBoxImage.Error);
-                    Shutdown(-1);
-                    return;
-                }
+                Shutdown(0);
+                return;
             }
         }
-
-        RenderStartupStatus(startupStatus, "Inicializando base de datos...");
+        RenderStartupStatus(startupStatus, migrationApproved
+            ? "Verificando respaldo completo e inicializando base / Verifying full backup and initializing database..."
+            : "Inicializando base de datos...");
         var databaseWatch = Stopwatch.StartNew();
-        await Task.Run(database.Initialize);
-        performance.Record("Startup.SQLiteInitialize", databaseWatch.Elapsed);
-
-        if (importResult.Applied)
+        try
         {
-            var importedSession =
-                _host.Services.GetRequiredService<SolarOfThingsSessionManager>();
-            if (importedSession.HasSession ||
-                importedSession.HasRememberedCredentials)
-            {
-                _host.Services
-                    .GetRequiredService<AppSettingsRepository>()
-                    .Set("session.auto-connect-on-startup", bool.TrueString);
-            }
+            await Task.Run(() => ProtectedDatabaseInitialization.Run(database, fullBackupService,
+                priorSchemaVersion, migrationApproved, ProductInfo.ProductVersion,
+                ProductInfo.BuildNumber, ProductInfo.SourceRevision));
         }
+        catch (MigrationBackupException ex)
+        {
+            MessageBox.Show(
+                "La migración NO comenzó: no fue posible verificar un respaldo íntegro. / Migration did NOT begin: complete backup verification failed.\n\n" +
+                ex.InnerException?.Message,
+                "Protección de datos / Data protection", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("No se pudo inicializar la base. No se realizará recuperación automática. / Database initialization failed. No automatic recovery will run.\n\n" +
+                ex.Message, "Solar Energy Monitor", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
+        }
+        performance.Record("Startup.SQLiteInitialize", databaseWatch.Elapsed);
 
         RenderStartupStatus(startupStatus, "Preparando interfaz...");
         await Dispatcher.Yield(DispatcherPriority.Background);
@@ -320,7 +309,8 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _host?.Dispose();
+        try { _host?.Dispose(); }
+        finally { _dataLease?.Dispose(); }
         base.OnExit(e);
     }
 }
