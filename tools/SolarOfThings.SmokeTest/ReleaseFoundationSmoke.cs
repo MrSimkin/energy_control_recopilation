@@ -88,6 +88,7 @@ internal static class ReleaseFoundationSmoke
             if (File.ReadAllText(pending) != "preserve")
                 throw new InvalidOperationException("Pending import marker changed.");
             File.Delete(pending);
+            OfflineRecoverySmoke.MigrationFailure(root);
             Console.WriteLine("Release foundations smoke PASS (synthetic paths/lease/schema/import guard).");
         }
         finally

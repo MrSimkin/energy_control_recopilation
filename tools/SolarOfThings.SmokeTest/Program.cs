@@ -1213,6 +1213,8 @@ try
     }
 
 
+    OfflineRecoverySmoke.Run(paths, complete, root);
+
     // A SHA-less v17 legacy row can still be recoverable if its *exact*
     // original path and stored length bind to one independently hashed ZIP
     // member. VerifyArchive must not silently ignore such source references.
