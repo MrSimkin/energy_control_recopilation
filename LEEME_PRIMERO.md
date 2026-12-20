@@ -2,7 +2,7 @@
 
 **Checkpoint 2026-12-19, America/Santiago.** Rama canónica `main`.
 
-> **Checkpoint vigente:** Solar Energy Monitor 1.0, etapa 1 en curso. [Checkpoint de ejecución y consolidación obligatoria](solar_of_things_windows_app/V100_STAGE_PROGRESS.md). Build 880 CI PASS, recuperación aislada implementada en PR #9; Build 881 en ejecución al registro. Investigación suspendida; sin release ni modificación de datos.
+> **Checkpoint vigente:** Solar Energy Monitor 1.0, Etapa 1 tercera tanda consolidada. [Checkpoint de ejecución](solar_of_things_windows_app/V100_STAGE_PROGRESS.md). Build 881 CI PASS; protección efectiva previa a migración y recuperación interrumpida en PR #9; Build 882 en ejecución al registro. Investigación suspendida; sin release ni modificación de datos.
 
 ## Antes de continuar: elección del propietario
 Una petición de leer o revisar el proyecto exige recuperar contexto, explicar las líneas disponibles y sus bloqueos en términos simples, y preguntar **«¿Por cuál línea vamos a continuar?»**. No iniciar trabajo de una línea hasta elección explícita. Si ya fue elegida, no volver a preguntar. Consultar la [regla vigente](research/statistical_uncertainty/REGLAS_REANUDACION_Y_LINEAS_ACTIVAS.md) antes de cualquier orden histórico.
